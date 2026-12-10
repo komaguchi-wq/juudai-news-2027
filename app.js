@@ -18,7 +18,7 @@ try {
 } catch (e) {}
 
 let DATA = null;
-let mode = "q";
+let mode = ({q:1,a:1,r:1,k:1})[new URLSearchParams(location.search).get("mode")] ? new URLSearchParams(location.search).get("mode") : "q";
 let sec = 0;         // 0 = すべて
 let filter = "all";  // all | below50 | below50u | below67 | unanswered
 let cover = false;   // 赤シートのかわりに隠す
@@ -263,7 +263,13 @@ listEl.addEventListener("click", e => {
   const a = e.target.closest(".ans");
   if (a) a.classList.toggle("shown");
 });
-document.getElementById("btn-print").addEventListener("click", () => window.print());
+// 画面にまだ出ていない図（遅延読みこみ）も、読みこみ終わってから印刷する
+document.getElementById("btn-print").addEventListener("click", async () => {
+  const imgs = [...document.querySelectorAll(".kfig img")];
+  imgs.forEach(i => { i.loading = "eager"; });
+  await Promise.all(imgs.map(i => (i.complete && i.naturalWidth) ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 8000); })));
+  window.print();
+});
 
 loadUnitData();
 fetch("news-data.json?v=3")
