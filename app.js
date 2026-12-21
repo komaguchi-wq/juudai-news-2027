@@ -15,6 +15,9 @@ let currentUser = "";
 try {
   SHEETS_API_URL = localStorage.getItem("shakai-v2-sheets-api-url") || DEFAULT_SYNC_URL;
   currentUser = localStorage.getItem("study-user") || sessionStorage.getItem("shakai-current-user-v2") || "";
+  // 予想問題（社会v2 の 2027重大ニュース カテゴリの単元一覧）へのリンク
+  const ly = document.getElementById("link-yosou");
+  if (ly && currentUser) ly.href = "../shakai-daily-check-v2/index.html#" + encodeURIComponent(currentUser) + "/juudai-news-2027";
 } catch (e) {}
 
 let DATA = null;
@@ -272,7 +275,7 @@ document.getElementById("btn-print").addEventListener("click", async () => {
 });
 
 loadUnitData();
-fetch("news-data.json?v=3")
+fetch("news-data.json?v=4")
   .then(r => r.json())
   .then(d => { DATA = d; render(); pullFromSheets(); })
   .catch(() => { hintEl.textContent = "データを読み込めませんでした"; });
